@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wingbeat · Dragonfly wing calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153631;--muted:#526963;--line:#d8e2dc;--accent:#006d5b;--mint:#adf4cf;--paper:#f3f6f2}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+main{max-width:1190px;padding:0 28px 36px;margin:auto}header,.row,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:750;font-size:21px;letter-spacing:-.8px}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;line-height:1.15;margin:28px 0 8px}p,small{color:var(--muted)}small{font-size:13px;display:block;line-height:1.45;margin-top:5px}
+h2{font-size:19px;letter-spacing:-.4px}h3,.tag{font:700 11px/1.4 monospace;text-transform:uppercase;letter-spacing:1.35px;color:var(--accent)}
+button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{font-size:14px;border:1px solid #c6d4cc;background:white;border-radius:9px;font-weight:600;padding:9px 15px}button:hover{background:#e8f5eb}button.primary{background:var(--ink);color:white}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #eea745;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(325px, .82fr) 1.3fr;gap:22px;align-items:start;margin-top:24px}
+section,details.foot{background:white;border-radius:16px;padding:22px;border:1px solid var(--line);margin-bottom:15px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;background:#def4e7;font-size:14px;color:var(--accent);border-radius:50%;margin-right:9px}
+label{display:block;font-weight:600;font-size:14px;margin:13px 0 5px}
+input,select{border:1px solid #bdcec5;background:#fcfefc;width:100%;padding:10px;border-radius:8px;min-height:44px}
+input{font-variant-numeric:tabular-nums;font-size:17px;font-weight:600;padding-right:53px}
+.unit{position:relative}.unit span{position:absolute;right:10px;top:11px;color:var(--muted);font-size:13px;pointer-events:none}
+input[aria-invalid=true]{border-color:#b5411e;background:#fff6ee}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}
+summary{font-weight:600;color:var(--accent);font-size:14px}details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}details p{margin-top:10px;font-size:14px}
+.notice{padding:12px 14px;background:#fff1db;color:#724213;border-radius:9px;font-size:14px;margin:14px 0 0}
+#example{background:#e0efe7;color:#235548}
+#panel{background:#102f2c;color:white;padding:22px 24px;border:none;overflow:hidden}
+#panel h3{color:var(--mint)}#panel small{color:#c6dcd4}#panel .row{align-items:flex-start}
+#answer{color:var(--mint);font-size:clamp(28px,3.8vw,42px);font-weight:650;letter-spacing:-1.4px;line-height:1.18;margin:6px 0}
+#sub{color:#e0f3ea;font-size:14px}#diagram{display:block;width:100%;margin:16px 0 10px;background-color:#143b36;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:21px 21px;border-radius:10px}
+#motion{background:none;color:var(--mint);border-color:#50736a;font-size:12px;white-space:nowrap;padding:7px 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 4px;gap:12px}
+.stat{border-left:1px solid #50736a;padding-left:13px;min-width:0}.stat:first-child{padding-left:0;border:none}.stat b{display:block;font-size:clamp(16px,1.8vw,23px);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+#results p{font-size:14px;margin-top:8px}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{padding:10px 3px;border-bottom:1px solid var(--line);text-align:left}th{font-weight:400;color:var(--muted)}td{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+tr:last-child>*{border:0}.muted{font-size:13px;color:var(--muted)}[hidden]{display:none!important}a{color:var(--accent)}
+#mobile{display:none}#error{border-color:#d99d52}#error p{margin-top:8px}
+@media(max-width:800px){.layout{display:block;margin-top:16px}main{padding:0 14px 80px}section,details.foot,#panel{padding:17px}h1{margin-top:20px}header{padding:14px 0}.brand{font-size:18px;gap:6px}.actions{gap:5px}button{padding:8px 10px;font-size:12px}#mobile{display:flex;position:fixed;bottom:0;left:0;width:100%;padding:13px 18px;background:var(--ink);color:white;text-decoration:none;font-weight:600;justify-content:space-between;z-index:3}.stat{padding-left:8px}.stats{gap:7px}.stat small{font-size:12px}.row{flex-wrap:wrap}input,select{font-size:16px}}
+@media print{body{background:white}button,#mobile{display:none!important}.layout{display:block}section{break-inside:avoid}#panel{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><g fill="#007863"><path id="leaf" d="M19 18Q-3 15 2 5Q8 1 19 18M19 20Q-2 20 4 29Q10 32 19 20"/><use href="#leaf" transform="translate(40 0) scale(-1 1)"/><rect x="18.5" y="11" width="3" height="27" rx="2"/><circle cx="20" cy="8" r="3"/></g></svg>Wingbeat</div><div class="actions"><button id="demo">Try example</button><button id="reset">Reset</button><button class="primary" id="save" disabled>Save results</button></div></header>
+<h1>Size your dragonfly wings</h1>
+<p>Start with your motor. Pick what you want to find. See how four wings could support your robot in a hover. The starting swing and proportions are examples.</p>
+<noscript>Enable JavaScript in your browser to use the calculator.</noscript>
+<div id="example" class="notice" hidden></div><div class="layout">
+<div id="inputs">
+<section><h2><span class="step">1</span>How fast does it move?</h2>
+<label for="mode">What do you know?</label><select id="mode"><option value="rpm">Motor speed while driving the wings</option><option value="kv">Motor KV and battery voltage</option><option value="hz">Wingbeats per second</option></select>
+<div id="rpmFields"></div><div id="kvFields" hidden></div><div id="hzFields" hidden></div>
+<div id="drive"></div>
+<details id="motorMore"><summary>Check motor power (optional)</summary><p>Use values measured together at the speed above. Never pair stall torque with free-running speed.</p>
+<label for="powerMode">Motor information</label><select id="powerMode"><option value="none">I don't have these numbers</option><option value="torque">Torque at running speed</option><option value="watts">Mechanical output in watts</option><option value="amps">Voltage, current and motor efficiency</option></select>
+<div id="torqueFields" hidden></div><div id="wattFields" hidden></div><div id="ampFields" hidden></div><div id="effFields" hidden></div>
+</details></section>
+<section><h2><span class="step">2</span>What should we find?</h2>
+<div id="massFields" class="pair"></div>
+<small>Include the battery and all four wings. Extra lift leaves room to steer. Enter 0 for just enough to hover.</small>
+<label for="solve">Calculate</label><select id="solve"><option value="both">Length and width together</option><option value="angle">How far each wing needs to swing</option><option value="length">How long each wing needs to be</option><option value="width">How wide each wing needs to be</option><option value="check">How much my current wings can lift</option></select>
+<div id="dimensions"></div>
+<small>The original dragonfly’s 655.5 mm span includes the body. Measure from the hinge to the tip for one wing.</small>
+</section>
+<section><h2><span class="step">3</span>How well do the wings lift?</h2>
+<p style="margin-top:9px;font-size:14px">Motor speed alone can’t tell us this. Pick a way to describe the wings.</p>
+<label for="aero">Lift information</label><select id="aero"><option value="range">I don’t know yet — compare examples</option><option value="cz">I know the lift factor (Cz)</option><option value="test">I measured the lift of all four wings</option></select>
+<div id="scenarios"><small>Compare three hypothetical lift factors (0.6, 0.8 and 1.0). They are examples, not a guaranteed range for your wings.</small></div><div id="czFields" hidden></div><div id="testFields" hidden></div>
+<details id="more"><summary>Wing shape, air and mechanical limits</summary><div id="advanced"></div></details>
+</section>
+</div>
+<div id="output">
+<div id="error" role="alert" hidden></div>
+<div id="results">
+<section id="panel"><div class="row"><h3 id="headline">Wing layout</h3><button id="motion">Play slow motion</button></div>
+<div id="answer" aria-live="polite"></div><div id="sub"></div>
+<svg id="diagram" viewBox="0 0 570 258" role="img" aria-label="Four-wing layout and total swing of a single wing"></svg>
+<small id="caption"></small><div id="stats" class="stats"></div>
+</section>
+<section id="explain"></section>
+<section id="numbers"></section>
+<section id="power"></section>
+</div>
+
+<details class="foot"><summary>What do the words and numbers mean?</summary>
+<p><b>One wingbeat</b> is a complete trip out and back. RPM means rotations per minute. The gears slow the motor so the wings can follow.</p>
+<p><b>Full swing</b> is the angle between the two ends of the path. An 80° swing means 40° on each side of center. Wing pitch is how the wing twists along its long edge. Pitch changes the angle between the wing and the moving air. RPM cannot determine that angle.</p>
+<p><b>Lift factor (Cz)</b> describes how much upward force the entire wing motion produces for a given area and speed. A test captures the effects of the wing shape, twist and disturbed air at that setting. Retest after changes.</p>
+<p><b>Gram-force (gf)</b> is the force needed to hold up one gram on Earth. An aircraft weighing 127 g needs 127 gf on average just to hover.</p></details>
+<details class="foot"><summary>How the model works</summary>
+<p>Four identical wings sweep smoothly like a sine wave in still air. Use SI units. With one crank turn per beat, f = loaded RPM / (60 × gear reduction). A is half the full swing in radians. R is hinge-to-tip length, c is area divided by R, and k is the area-weighted RMS radius divided by R.</p>
+<p>Mean upward force F = ρ Cz c R³ k² (2πf A)². Target = mass × 9.81 × (1 + reserve fraction). The app rearranges this equation for the requested dimension. When solving for both dimensions, it uses c = R / the selected length-to-width ratio. Rectangular wings have k = √(1/3). For other shapes, k² = Σ(strip area × radius²) / (wing area × R²).</p>
+<p>The measured-lift option scales the force from the same four wings by (new frequency / test frequency)² × (new swing / test swing)². It cannot size a different wing without new assumptions.</p>
+<p>Torque at the crank is estimated from available output power divided by 2πf. A uniform wing’s peak inertial moment at the root is m R² A (2πf)² / 3. Link leverage and phase vary, so these torques are not directly comparable.</p>
+<p>This is a sizing estimate. It does not simulate airflow, flex, fatigue, stability, collisions or electrical heating. The model assumes a constant lift factor. Real wings may stop producing lift as motion changes. Check actual lift, power, travel and control on a guarded test stand.</p>
+<p><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/">NASA lift equation</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7751000/">Flapping-wing research</a></p></details>
+</div></div>
+<a href="#output" id="mobile"><span id="quick">See results</span><span>View ↓</span></a>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const items=[];
+function field(group,id,title,unit,hint='',base='',max=Infinity,allowZero=false,optional=false){
+ const box=document.createElement('div');box.id=id+'Box';
+ box.innerHTML='<label for="'+id+'">'+title+'</label><div class="unit"><input type="number" step="any" min="0" inputmode="decimal" id="'+id+'" aria-label="'+title+' '+unit+'" aria-describedby="'+id+'Hint" value="'+base+'"><span>'+unit+'</span></div><small id="'+id+'Hint">'+hint+'</small>';
+ $(group).appendChild(box);items.push({id,title,max,allowZero,optional,base});
+}
+field('rpmFields','rpm','Running speed','rpm','Use the speed with the mechanism attached. A motor’s top speed with nothing attached will be too high.');
+field('kvFields','kv','Motor rating','KV','Look for a number like 4500 KV. It describes how fast the motor spins per volt without a load.');
+field('kvFields','volts','Battery voltage while running','V');
+field('kvFields','load','Speed retained under load','%','Measured running RPM divided by (KV × volts), times 100. If unknown, use Try example to explore a scenario.','',100);
+field('hzFields','hz','Full wingbeats per second','Hz','Count complete out-and-back motions in one second.');
+field('drive','ratio','Motor turns per wingbeat','×','For a 30-to-1 gearbox with one crank turn per beat, enter 30. For direct drive, enter 1.');
+field('torqueFields','torque','Running torque','N·m','Divide mN·m by 1,000 to get N·m.');
+field('wattFields','watts','Power at the motor shaft','W');
+field('ampFields','battery','Running voltage','V');
+field('ampFields','amps','Current for the motor','A');
+field('ampFields','motorEff','Motor and controller efficiency','%','Share of electrical power reaching the motor shaft.','',100);
+field('effFields','gearEff','Gear efficiency','%','Share of shaft power reaching the crank.','',100);
+field('massFields','mass','Total weight','g','',127);
+field('massFields','reserve','Extra lift','%','',0,Infinity,true);
+field('dimensions','aspect','Length divided by average width','×','A value of 5 means a wing five times as long as it is wide. Change this example to match your design.',5);
+field('dimensions','length','Length of one wing','mm','From the center of rotation to the tip.');
+field('dimensions','width','Average width','mm','Divide the flat area of one wing in mm² by its length in mm. Include any bare section in the length.');
+field('dimensions','angle','Full swing','°','End to end, including both halves. 80° is an editable example. This is different from wing twist.',80,180);
+field('czFields','cz','Effective lift factor','Cz','Use a positive value from a test or simulation with matching motion.');
+field('testFields','lift','Upward force from all four wings','gf','Use the average force from the same wings. Enter grams of apparent weight lost on a scale.');
+field('testFields','testHz','Wingbeats per second during test','Hz');
+field('testFields','testAngle','Full swing during test','°','','',180);
+field('advanced','k','Where the wing area sits','×','Default assumes a rectangle. For tapered wings use the RMS radius fraction described below.',Math.sqrt(1/3),1);
+field('advanced','rho','Air density','kg/m³','Editable example for room air.',1.2);
+field('advanced','limit','Maximum full swing (optional)','°','Enter the actual travel limit before contact.','',180,false,true);
+field('advanced','maxR','Longest wing that fits (optional)','mm','Use the space available from hinge to tip.','',Infinity,false,true);
+field('advanced','wm','Mass of one wing (optional)','g','Include the parts that swing with it.','',Infinity,false,true);
+</script>
+<script id="math">
+function calculate(v,solve,mode,aero,powerMode){
+ const pi=Math.PI, speed=mode==='kv'?v.kv*v.volts*v.load/100:v.rpm;
+ const f=mode==='hz'?v.hz:speed/(60*v.ratio),w=2*pi*f;
+ const goal=v.mass*.00981*(1+v.reserve/100);
+ let R=v.length/1000,c=v.width/1000,A=v.angle*pi/360;
+ const factor=v.rho*v.k**2*w**2;
+ const calibrated=aero==='test'?v.lift*.00981/(v.rho*v.k**2*(2*pi*v.testHz)**2*R**3*c*(v.testAngle*pi/360)**2):v.cz;
+ const cases=(aero==='range'?[.6,.8,1]:[calibrated]).map(z=>{
+   let r=R,b=c,a=A;
+   const q=goal/(factor*z);
+   if(solve==='both'){r=(q*v.aspect/(a*a))**.25;b=r/v.aspect}
+   if(solve==='angle')a=Math.sqrt(q/(r**3*b));
+   if(solve==='length')r=Math.cbrt(q/(b*a*a));
+   if(solve==='width')b=q/(r**3*a*a);
+   const angle=a*360/pi,length=r*1000,width=b*1000,force=factor*z*r**3*b*a*a;
+   const tip=r*w*a,area=r*b*1e4,torque=v.wm/1000*r*r/3*a*w*w;
+   const result={both:length,angle,length,width,check:force/.00981}[solve];
+   return {z,angle,length,width,force,tip,area,torque,result};
+ });
+ let shaft;
+ if(mode!=='hz'){
+  if(powerMode==='amps')shaft=(mode==='kv'?v.volts:v.battery)*v.amps*v.motorEff/100;
+  if(powerMode==='torque')shaft=v.torque*speed*pi/30;
+  if(powerMode==='watts')shaft=v.watts;
+ }
+ const power=shaft*v.gearEff/100;
+ return {goal,speed,f,cases,shaft,power,crank:power/w};
+}
+</script>
+<script>
+const fmt=(n,d=1)=>n!==0&&(Math.abs(n)<10**(-d)||Math.abs(n)>=1e5)?n.toExponential(2):Number(n.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d});
+const names={both:'Length × average width',angle:'Full swing',width:'Average width',length:'Wing length',check:'Estimated lift'};
+const units={angle:'°',length:' mm',width:' mm',check:' gf'};
+let isDemo=false,playing=false,phase=0,arc=80,download='';
+function draw(a=80,r=260,c=55){
+ arc=Math.min(180,a);const x=425,y=133,len=103,t=arc*Math.PI/360;
+ const dx=len*Math.cos(t),dy=len*Math.sin(t);
+ const thickness=Math.max(.34,Math.min(1.30,c/r*4.4));
+ const wings=[-1,1].map(side=>[0,1].map(j=>'<g transform="translate(151 '+(j?126:102)+') scale('+side+' '+thickness+') rotate('+(j?12:-17)+')"><path d="M6 0 Q30 -15 102 -8 Q146 -4 107 9 Q59 24 6 0Z" fill="#82dac7" fill-opacity=".32" stroke="#a8f0dd" stroke-width="1.4"/><path d="M8 0L121 -2M30 0l7 10M50 0l9 13M73 0l9 13M94 0l8 10M40 0l5 -9M68 0l5 -9M92 0l6 -7" stroke="#91cfbe" fill="none"/></g>').join('')).join('');
+ $('diagram').innerHTML='<g fill="#bce2d7" font-size="12" font-weight="bold" letter-spacing="1.2"><text x="18" y="24">TOP VIEW</text><text x="318" y="24">SWING PATH</text></g><path d="M295 18V240" stroke="#42655b"/>'+wings+'<g fill="#aef3d1"><ellipse cx="151" cy="114" rx="10" ry="23"/><path d="M146 130 L156 130 152 208 150 208Z"/><circle cx="145" cy="85" r="6"/><circle cx="157" cy="85" r="6"/></g><g stroke="#ffd28a" stroke-width="1.5" fill="none"><path d="M156 70l112 -32m-114 27l4 10m108 -42l4 10"/><path d="M425 133 l'+dx+' '+(-dy)+' A103 103 0 0 1 '+(x+dx)+' '+(y+dy)+' Z" fill="#ffd28a" fill-opacity=".1" stroke-dasharray="4 3"/></g><g id="arm"><path d="M425 133Q472 114 528 133Q494 149 425 133" stroke="#c7ffe6" fill="#74c9af"/></g><circle cx="425" cy="133" r="5" fill="#ffd28a"/><g font-size="14" fill="#ffd28a"><text x="180" y="47">Length</text><text x="405" y="139" text-anchor="end">'+(a>180?'Over 180°':fmt(a)+'°')+'</text></g><text x="150" y="235" text-anchor="middle" fill="#d0ebe1" font-size="13">One length per wing</text>';
+ rotate();
+}
+function rotate(){$('arm').setAttribute('transform','rotate('+(arc/2*Math.sin(phase))+' 425 133)')}
+function animate(){if(!playing)return;phase+=.035;rotate();requestAnimationFrame(animate)}
+$('motion').onclick=()=>{playing=!playing;$('motion').textContent=playing?'Pause':'Play slow motion';if(playing)animate()};
+function table(rows){return '<table>'+rows.map(([a,b])=>'<tr><th scope="row">'+a+'</th><td>'+b+'</td></tr>').join('')+'</table>'}
+function stat(l,v){return '<div class="stat"><small>'+l+'</small><b>'+v+'</b></div>'}
+function show(id,on){$(id).hidden=!on}
+function update(){
+ const mode=$('mode').value,solve=$('solve').value,pm=$('powerMode').value;
+ const fixed=['check','angle'].includes(solve);
+ $('aero').querySelector('[value=test]').disabled=!fixed;
+ if(!fixed&&$('aero').value==='test')$('aero').value='range';
+ const aero=$('aero').value;
+ for(const m of ['rpm','hz','kv'])show(m+'Fields',mode===m);
+ show('drive',mode!=='hz');show('motorMore',mode!=='hz');
+ show('torqueFields',pm==='torque');show('ampFields',pm==='amps');show('batteryBox',mode!=='kv');show('wattFields',pm==='watts');show('effFields',pm!=='none');
+ show('aspectBox',solve==='both');for(const dim of ['angle','length','width'])show(dim+'Box',dim!==solve&&(solve!=='both'||dim==='angle'));
+ show('scenarios',aero==='range');show('czFields',aero==='cz');show('testFields',aero==='test');
+ show('example',isDemo);$('example').textContent='Example values are loaded. The original mass is 127 g. Replace the sample motor, gearing and wing values with your own.';
+ let v={},issues=[],bad=false,lines=[];
+ for(const it of items){
+  const el=$(it.id);el.removeAttribute('aria-invalid');
+  if(el.closest('[hidden]'))continue;
+  const value=el.valueAsNumber;
+  if(!el.value&&it.optional&&!el.validity.badInput)continue;
+  if(!Number.isFinite(value)||value<0||(!it.allowZero&&value===0)||value>it.max){
+   const blank=!el.value&&!el.validity.badInput;
+   issues.push(blank?it.title:it.title+' must be '+(it.allowZero?'zero or more':'above zero')+(isFinite(it.max)?' and at most '+it.max:''));
+   if(!blank){bad=true;el.setAttribute('aria-invalid','true')}
+  }else{v[it.id]=value;lines.push(it.title+' = '+value+' '+el.nextElementSibling.textContent)}
+ }
+ if(v.wm&&4*v.wm>=v.mass){issues.push('Four wings must weigh less than the full robot.');bad=true}
+ show('results',true);const fail=issues.length>0;
+ show('error',fail);$('save').disabled=fail;
+ if(fail){
+  $('error').innerHTML='<section style="border-left:4px solid #dca451"><h2>'+(bad?'Check these inputs':'What you still need')+'</h2><p>'+issues.join(' · ')+'</p><p>Missing the measurements? <button id="try">Try example</button></p></section>';
+  $('try').onclick=()=>load(true);$('quick').textContent='See missing inputs';
+  $('headline').textContent='Wing guide';$('answer').textContent='Four wings, one swing';$('sub').textContent='Measure length from the hinge. Measure swing from one end of the motion to the other.';draw();$('caption').textContent='Illustration only · 80° example swing';$('stats').innerHTML='';
+  for(const key of ['explain','numbers','power'])show(key,false);return;
+ }
+ const data=calculate(v,solve,mode,aero,pm),{f,speed,cases,goal}=data;
+ if(![f,goal,...cases.flatMap(o=>[o.z,o.length,o.width,o.angle,o.force,o.tip,o.area])].every(x=>Number.isFinite(x)&&x>0)){
+ $('save').disabled=true;show('error',true);$('error').textContent='These numbers are outside the calculator’s range. Check the units.';show('results',false);$('quick').textContent='Check inputs';return;
+ }
+ const mid=cases[Math.floor(cases.length/2)],range=cases.length>1;
+ const val=n=>solve==='both'?fmt(n)+' × '+fmt(n/v.aspect)+' mm':fmt(n)+units[solve], target=goal/.00981;
+ const caption=range?'Illustration uses the middle example (Cz = 0.8).':'Illustration uses your inputs.';
+ const invalid=mid.angle>180;
+ const exceeds=o=>o.angle>(v.limit||180)+1e-7||o.length>(v.maxR||Infinity)+1e-7;
+ const title=names[solve]+(range?' · middle example':'');
+ const msg=solve==='check'?(mid.force>=goal-1e-10?'Meets the selected force target in this model.':'Falls short of the selected force target in this model.'):invalid?'This result exceeds the 180° model limit. Try more wing area or a different drive speed.':solve==='both'?'Each wing swings '+fmt(mid.angle)+'° in total. Length comes first, then average width.':solve==='angle'?'Swing '+fmt(mid.angle/2)+'° on each side of center.':solve==='length'?'Measure from the hinge to the tip of each wing.':'Use this average width for each of the four wings.';
+ $('headline').textContent=title;$('answer').textContent=val(mid.result);$('quick').textContent=(solve==='both'?'Size':names[solve])+' · '+val(mid.result);
+ $('sub').textContent=msg;draw(mid.angle,mid.length,mid.width);$('caption').textContent=caption+' Sketch only, slowed down.'+(invalid?' Arc capped at 180°.':'');
+ $('stats').innerHTML=stat('Beats / second',fmt(f,2))+stat('Lift target',fmt(target)+' gf')+stat('Per wing',fmt(target/4,2)+' gf');
+ for(const key of ['explain','numbers','power'])show(key,true);
+ const casesRows=cases.map(o=>['Lift factor '+fmt(o.z,3),val(o.result)+(exceeds(o)?' · over limit':'')]);
+ $('explain').innerHTML='<h2>'+(range?'How much does lift quality matter?':'Your lift setting')+'</h2>'+table(casesRows)+'<p>'+(range?'These are three possible outcomes, not a confidence interval. Test the finished wings to learn which lift factor fits.':'The lift factor is held constant as the wing motion changes.')+'</p>';
+ if(cases.some(exceeds))$('explain').innerHTML+='<div class="notice">At least one result exceeds your length or swing limit, or the 180° model ceiling. Check the mechanism before using these dimensions.</div>';
+ if(mode==='kv')$('explain').innerHTML+='<p>KV mode estimates loaded speed using your percentage. Recheck it with the wings attached.</p>';
+ if(mid.width>mid.length)$('explain').innerHTML+='<div class="notice">This wing would be wider than it is long. Check the units, gearing and speed.</div>';
+ const rows=[['One wing length',fmt(mid.length)+' mm'],['Average width',fmt(mid.width)+' mm'],['Flat area per wing',fmt(mid.area)+' cm²'],['Full swing',fmt(mid.angle)+'°'],['Crank speed',fmt(f*60)+' rpm'],['Target force',fmt(goal,3)+' N']];
+ if(!invalid)rows.push(['Fastest tip speed',fmt(mid.tip,2)+' m/s']);
+ if(solve==='check')rows.push(['Lift above robot weight',fmt(100*(mid.force/(v.mass*.00981)-1))+'%']);
+ if(v.wm&&!invalid)rows.push(['Peak root torque from inertia¹',fmt(mid.torque,4)+' N·m']);
+ $('numbers').innerHTML='<h2>Wing measurements</h2>'+table(rows)+(v.wm&&!invalid?'<small>¹ Assumes uniform wing mass. Air loads and linkage forces are excluded.</small>':'')+'<p>Keep the total mass updated when resizing the wings. Wing twist requires separate testing.</p>';
+ let pRows=mode==='hz'?[]:[['Running speed',fmt(speed)+' rpm']];
+ if(data.shaft>0)pRows.push(['Motor shaft output',fmt(data.shaft,2)+' W'],['Available at crank',fmt(data.power,2)+' W'],['Crank torque at this speed',fmt(data.crank,4)+' N·m']);
+ $('power').innerHTML='<h2>Can the motor drive it?</h2>'+table(pRows)+'<p>'+(data.shaft>0?'These values describe what the motor can supply.':mode==='hz'?'Select a motor input to see available power.':'Open “Check motor power” to estimate what the motor can supply.')+' To verify the motor, measure its speed and current with all four wings attached. The calculator cannot certify flight or compare crank torque directly with wing torque.</p>';
+ download=['Wingbeat — four-wing hover estimate',isDemo?'Started with example data':'User inputs with editable model defaults',...lines,'',title+' = '+val(mid.result),msg,caption,...[...casesRows,...rows,...pRows].map(pair=>pair.join(' = ')),'Assumes four identical wings, sinusoidal motion and constant lift factors. Check actual force and torque before choosing parts.'].join('\n');
+}
+function load(example){
+ isDemo=example;
+ for(const id of ['mode','powerMode','solve','aero'])$(id).selectedIndex=0;
+ for(const i of items)$(i.id).value=i.base;
+ if(example)for(const [key,value] of Object.entries({rpm:28800,ratio:30,length:260,width:55,angle:80,k:.55}))$(key).value=value;
+ $('more').open=false;$('motorMore').open=false;
+ update();
+}
+$('inputs').addEventListener('input',update);$('inputs').addEventListener('change',update);
+$('demo').onclick=()=>load(true);$('reset').onclick=()=>load(false);
+$('save').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([download],{type:'text/plain;charset=utf-8'}));link.download='wingbeat-results.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
+load(false);
+</script></body></html>
